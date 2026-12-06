@@ -26,4 +26,12 @@ const MONSTER_VOICE_FILES = {
   banggeum: 'audio/monsters/banggeum.wav',
   ikki: 'audio/monsters/ikki.wav',
   somsatang: 'audio/monsters/somsatang.wav',
+  hwasan: 'audio/monsters/hwasan.wav',
+  chocopeng: 'audio/monsters/chocopeng.wav',
+  sanho: 'audio/monsters/sanho.wav',
+  eunha: 'audio/monsters/eunha.wav',
+  iseul: 'audio/monsters/iseul.wav',
+  gangcheol: 'audio/monsters/gangcheol.wav',
+  haessal: 'audio/monsters/haessal.wav',
+  sallang: 'audio/monsters/sallang.wav',
 };

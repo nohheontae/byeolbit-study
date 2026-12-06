@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'v1.6.1-voices24';
+const CACHE_VERSION = 'v1.6.1-voices32';
 const CACHE_NAME = `byeolbit-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `byeolbit-runtime-${CACHE_VERSION}`;
 
@@ -57,6 +57,14 @@ const APP_SHELL = [
   './audio/monsters/banggeum.wav',
   './audio/monsters/ikki.wav',
   './audio/monsters/somsatang.wav',
+  './audio/monsters/hwasan.wav',
+  './audio/monsters/chocopeng.wav',
+  './audio/monsters/sanho.wav',
+  './audio/monsters/eunha.wav',
+  './audio/monsters/iseul.wav',
+  './audio/monsters/gangcheol.wav',
+  './audio/monsters/haessal.wav',
+  './audio/monsters/sallang.wav',
   /*MONSTER-AUDIO-END*/
   './js/04-store.js',
   './js/05-voice.js',

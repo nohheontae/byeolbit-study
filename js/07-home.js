@@ -29,6 +29,7 @@ function renderHome() {
     <section class="focusban card"><div><h2>🎯 시험 대비 집중 모드</h2><p>원하는 유형만 골라 <b>시간 제한 없이 차분히 연습</b>하거나, <b>10문제 연속 도전</b>으로 실력을 점검해요.</p></div>
       <button class="bigbtn violet" data-act="focus">집중 모드 시작 ›</button></section>
     <p class="foot">학습 순서: ① 개념 영상 → ② 학습지 + 선생님 힌트 → ③ 숨은 몬스터 찾기 · 몬스터 퀴즈 배틀 → ④ 종합 테스트 → ⑤ 별과 몬스터 캡슐 보상<br>모든 그림과 소리는 이 파일 안에서 만들어져서 인터넷 없이도 공부할 수 있어요.</p>
+    ${versionLineHTML()}
   </div>`);
   document.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => {
     S.grade = Number(b.dataset.grade); S.save.grade = S.grade; persist(); renderHome();
@@ -36,6 +37,7 @@ function renderHome() {
   document.querySelectorAll('[data-subj]').forEach((b) => b.addEventListener('click', () => startLesson(b.dataset.subj)));
   document.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => renderCourseMap(b.dataset.course)));
   $('#greetBtn').addEventListener('click', () => teacherSay(greet));
+  $('#updCheck').addEventListener('click', () => checkForUpdates({ manual: true }));
   $('#missionPanel').addEventListener('click', (e) => {
     const claim = e.target.closest('[data-ms]');
     if (claim) { claimMission(claim.dataset.ms); return; }

@@ -1,9 +1,9 @@
 {
-  "version": "1.8.0",
-  "notes": "앱 업데이트 기능과 기록 백업·복원 기능을 넣었어요",
-  "publishedAt": "2026-12-06T03:05:34.532Z",
+  "version": "1.8.1",
+  "notes": "업데이트 기능 점검 (학습 내용은 그대로예요)",
+  "publishedAt": "2026-12-06T03:10:30.411Z",
   "bundle": {
-    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.0/bundle-1.8.0.zip",
+    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.1/bundle-1.8.1.zip",
     "minNativeBuild": 2
   },
   "native": {

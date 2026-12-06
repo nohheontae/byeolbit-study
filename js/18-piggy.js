@@ -142,6 +142,23 @@ function renderPiggy() {
       <div class="pg-presets"><button type="button" class="fchip" data-pg="all">전액 ${won(p.balance)}</button></div>
       <label>메모 (선택)<input id="pgMemo" maxlength="40" placeholder="예: 현금으로 전달 완료"></label>
       ${err}<div class="pg-actions"><button class="bigbtn violet" type="submit">💸 정산하기</button>${back}</div></form>`;
+  } else if (piggyUI.view === 'backupPin') {
+    body = `<form class="pg-form" data-form="backupPin"><h3>💾 기록 백업·복원</h3>
+      <p class="pg-warn">학습 기록·도감·진도·저금통을 파일로 저장하거나, 저장한 파일로 되살려요. 부모님만 쓸 수 있도록 비밀번호가 필요해요.</p>
+      <label>부모님 비밀번호 (숫자 4자리)<input id="pgPinBk" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔓 확인</button>${back}</div></form>`;
+  } else if (piggyUI.view === 'backup') {
+    const last = S.save.prefs.lastBackup, undo = undoBackupInfo();
+    body = `<div class="pg-form"><h3>💾 기록 백업·복원</h3>
+      <div class="bk-box"><b>📤 지금 기록 백업하기</b><small>파일 하나로 저장돼요. 태블릿을 바꾸거나 앱을 다시 설치할 때 이 파일로 기록을 되살릴 수 있어요.<br>
+        앱에서는 <b>내 파일 → 문서 → 별빛학습지</b> 폴더에 저장되고, 공유 창에서 카카오톡 ‘나에게 보내기’나 구글 드라이브에도 보관할 수 있어요.</small>
+        <small>마지막 백업: <b>${last ? esc(last) : '아직 없어요'}</b></small>
+        <button class="bigbtn" data-pg="bk-save">📤 백업 파일 만들기</button></div>
+      <div class="bk-box"><b>📥 백업 파일로 복원하기</b><small>백업 파일을 고르면 내용을 먼저 보여 드려요. 지금 기록은 자동으로 보관돼서 한 번 되돌릴 수 있어요.</small>
+        <button class="bigbtn violet" data-pg="bk-load">📥 백업 파일 고르기</button></div>
+      ${undo ? `<div class="bk-box"><b>↩️ 복원 전으로 되돌리기</b><small>${esc(new Date(undo.savedAt).toLocaleString('ko-KR'))}에 복원하기 직전의 기록이에요.</small>
+        <button class="ibtn soft" data-pg="bk-undo">↩️ 복원 전 기록으로 되돌리기</button></div>` : ''}
+      ${err}<div class="pg-actions">${back.replace('취소', '닫기')}</div></div>`;
   } else if (piggyUI.view === 'pin') {
     body = `<form class="pg-form" data-form="pin"><h3>🔒 부모님 비밀번호 바꾸기</h3>
       <label>지금 비밀번호<input id="pgPinOld" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
@@ -156,7 +173,7 @@ function renderPiggy() {
         <div class="pg-goal"><div>🎯 목표: <b>${esc(p.goalName)}</b> · ${won(p.goalAmount)} <button class="linkbtn" data-pg="goal">목표 바꾸기</button></div>
           <div class="pig-bar big" role="progressbar" aria-label="목표까지 모인 정도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r * 100)}"><i style="width:${r * 100}%"></i></div><small>${goalLine(p)}</small></div></div></div>
       <div class="pg-badges">${['piggy3', 'piggy7'].map((id) => { const b = BADGES.find((x) => x.id === id), got = S.save.badges[id]; return `<span class="pg-badge ${got ? 'on' : ''}" title="${esc(b.desc)}">${got ? b.icon : '🔒'} ${b.name}${got ? ` <small>${got} 달성</small>` : ''}</span>`; }).join('')}</div>
-      <div class="pg-actions"><button class="bigbtn violet" data-pg="payout" ${p.balance > 0 ? '' : 'disabled'}>👨‍👩‍👧 부모님 용돈 지급(정산)하기</button><button class="ibtn soft" data-pg="pin">🔒 비밀번호 바꾸기</button></div>
+      <div class="pg-actions"><button class="bigbtn violet" data-pg="payout" ${p.balance > 0 ? '' : 'disabled'}>👨‍👩‍👧 부모님 용돈 지급(정산)하기</button><button class="ibtn soft" data-pg="pin">🔒 비밀번호 바꾸기</button><button class="ibtn soft" data-pg="backup">💾 기록 백업·복원</button></div>
       <h3 class="rp-h">🧾 날짜별 적립·정산 내역</h3>${ledgerHTML(p)}
       <p class="pg-note">오늘의 미션 3개를 모두 완료하면 💰 ${won(PIGGY_REWARD)}이 모여요. 하루에 한 번만 받을 수 있어요.</p>`;
   }
@@ -168,11 +185,29 @@ function onPiggyClick(e) {
   if (act === 'close') { closeOverlay('piggyModal'); return; }
   if (act === 'preset') { $('#pgGoalAmt').value = b.dataset.v; return; }
   if (act === 'all') { $('#pgAmt').value = String(S.save.piggy.balance); return; }
-  const views = { goal: 'goal', payout: 'payout', pin: 'pin', back: 'main' };
+  if (act === 'bk-save') { runBackupSave(b); return; }
+  if (act === 'bk-load') { pickBackupFile(); return; }
+  if (act === 'bk-undo') {
+    showAlert({ icon: '↩️', title: '복원 전으로 되돌릴까요?', msg: '복원하기 직전의 기록으로 돌아가요.', buttons: [{ label: '네, 되돌리기', primary: true, onClick: undoRestore }, { label: '취소' }] });
+    return;
+  }
+  const views = { goal: 'goal', payout: 'payout', pin: 'pin', backup: 'backupPin', back: 'main' };
   if (views[act]) {
     piggyUI = { view: views[act], error: '' };
     renderPiggy();
     focusIn('piggyModal', piggyUI.view === 'main' ? '[data-pg="close"]' : 'input');
+  }
+}
+// 백업 파일 만들기 (버튼은 끝날 때까지 잠금) → 마지막 백업 날짜 기록
+async function runBackupSave(btn) {
+  btn.disabled = true; btn.textContent = '⏳ 백업 파일 만드는 중…';
+  try {
+    const { where } = await saveBackupFile();
+    S.save = { ...S.save, prefs: { ...S.save.prefs, lastBackup: new Date().toLocaleString('ko-KR') } }; persist();
+    piggyUI = { view: 'backup', error: '' }; renderPiggy();
+    showAlert({ icon: '✅', title: '백업 완료!', msg: `저장한 곳: ${where}`, detail: '이 파일만 있으면 앱을 다시 설치해도 기록을 되살릴 수 있어요. 카카오톡 나에게 보내기나 구글 드라이브에도 한 부 보관해 두면 더 안전해요.' });
+  } catch (err) {
+    piggyUI = { view: 'backup', error: `백업 파일을 만들지 못했어요 (${err && err.message ? err.message : err})` }; renderPiggy();
   }
 }
 function onPiggySubmit(e) {
@@ -194,6 +229,11 @@ function onPiggySubmit(e) {
     piggyPayout(amt, memo);
     Voice.say(`부모님께 용돈 ${won(amt)}을 받았어요! 저금통에는 ${won(S.save.piggy.balance)}이 남아 있어요.`);
     return done(`👨‍👩‍👧 용돈 지급 완료 · -${won(amt)}`);
+  }
+  if (form === 'backupPin') {
+    if (piggyPinHash($('#pgPinBk').value) !== p.pinHash) return fail('비밀번호가 맞지 않아요. 부모님께 확인해 주세요.', '#pgPinBk');
+    piggyUI = { view: 'backup', error: '' }; renderPiggy(); focusIn('piggyModal', '[data-pg="bk-save"]');
+    return undefined;
   }
   if (form === 'pin') {
     const oldPin = $('#pgPinOld').value, n1 = $('#pgPinNew').value, n2 = $('#pgPinNew2').value;

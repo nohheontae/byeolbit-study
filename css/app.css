@@ -656,3 +656,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--violet);ou
 
 /* 상단 도감 버튼의 모은 수 */
 .dexcnt{font-size:12px;font-weight:900;background:rgba(255,255,255,.28);border-radius:999px;padding:1px 7px;margin-left:2px}
+
+/* ---------- 💾 기록 백업·복원 ---------- */
+.bk-box{display:flex;flex-direction:column;gap:8px;padding:14px 16px;margin:10px 0;border-radius:16px;background:#F7F8FC;border:2px solid var(--line)}
+.bk-box small{color:var(--sub);line-height:1.6}
+.bk-box button{align-self:flex-start}
+#alM,.al-detail{white-space:pre-line}

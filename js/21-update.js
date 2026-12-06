@@ -9,7 +9,7 @@
    - latest.json = { version, notes, bundle: { url, minNativeBuild }, native: { build, version, apkUrl, notes } }
    - 업데이트가 깨져 앱이 시작되지 않으면 플러그인이 직전 버전으로 자동 복구 (notifyAppReady 를 못 받으면)
    ===================================================================== */
-const APP_VERSION = '1.8.1';               // 이 웹 버전 (tools/release.js 가 배포할 때 올림)
+const APP_VERSION = '1.8.2';               // 이 웹 버전 (tools/release.js 가 배포할 때 올림)
 const UPDATE_FEED = 'https://nohheontae.github.io/byeolbit-study/update/latest.json';
 const UPDATE_CHECK_DELAY_MS = 3000;        // 앱을 켠 뒤 확인까지 기다리는 시간
 const UPDATE_TIMEOUT_MS = 8000;            // 인터넷이 느리거나 없을 때 포기하는 시간
@@ -30,7 +30,10 @@ function decideUpdate(feed, { appVersion, nativeBuild }) {
   if (!feed || typeof feed !== 'object') return null;
   const native = feed.native || {}, bundle = feed.bundle || {};
   if (Number(native.build) > nativeBuild && native.apkUrl) return { kind: 'apk', version: native.version || feed.version, notes: native.notes || feed.notes || '', url: native.apkUrl };
-  if (versionGreater(feed.version, appVersion) && bundle.url && Number(bundle.minNativeBuild || 0) <= nativeBuild) return { kind: 'live', version: feed.version, notes: feed.notes || '', url: bundle.url };
+  // 라이브 업데이트는 체크섬(zip 의 SHA-256)이 있어야만 — 받은 파일이 올린 파일과 똑같은지 플러그인이 확인
+  if (versionGreater(feed.version, appVersion) && bundle.url && /^[0-9a-f]{64}$/i.test(bundle.checksum || '') && Number(bundle.minNativeBuild || 0) <= nativeBuild) {
+    return { kind: 'live', version: feed.version, notes: feed.notes || '', url: bundle.url, checksum: bundle.checksum };
+  }
   return null;
 }
 async function fetchUpdateFeed() {
@@ -69,7 +72,7 @@ async function applyLiveUpdate(u, btn) {
   if (!updater) return;
   btn.disabled = true; btn.textContent = '⏳ 내려받는 중… (와이파이 권장)';
   try {
-    const bundle = await updater.download({ url: u.url, version: u.version });
+    const bundle = await updater.download({ url: u.url, version: u.version, checksum: u.checksum });
     btn.textContent = '✅ 적용하는 중…';
     await updater.set({ id: bundle.id }); // 새 버전으로 앱이 다시 시작됨
   } catch (e) {

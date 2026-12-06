@@ -82,9 +82,10 @@ function E1_phonicsGens(key, letters) {
       const { L, e, w } = pick(words.filter((x) => /^[A-Za-z]+$/.test(x.w)));
       return Q(`그림을 보고 빈칸에 들어갈 첫 글자를 골라요. _${w.slice(1).toLowerCase()}`, withOthers(L.toLowerCase(), lowers(L)), L.toLowerCase(), `그림 이름을 천천히 말해 봐. 처음에 '${E1_snd(L)}' 소리가 나지? 그 소리를 내는 글자를 찾아보자!`, { v: { t: 'big', text: e } });
     } },
+    // 보기는 '그림 + 영어 단어'로: 그림만 두면 우리말 이름(로봇·버스)이나 다른 영어 이름(✈️ Jet ↔ Plane)으로 읽혀 정답이 둘이 될 수 있음
     { tag: `${key}.sound-picture`, label: '소리로 그림 찾기', diff: 1, make: () => {
-      const { L, e } = pick(words);
-      return Q(`'${E1_snd(L)}' 소리로 시작하는 그림은 무엇일까요?`, withOthers(e, words.filter(otherSound(L)).map((x) => x.e)), e, '보기 그림의 영어 이름을 하나씩 소리 내어 말해 봐. 맨 처음 소리를 귀 기울여 들어 보자!');
+      const { L, e, w } = pick(words), label = (x) => `${x.e} ${x.w}`;
+      return Q(`영어 이름이 '${E1_snd(L)}' 소리로 시작하는 그림은 무엇일까요?`, withOthers(label({ e, w }), words.filter(otherSound(L)).map(label)), label({ e, w }), '보기의 영어 이름을 하나씩 소리 내어 읽어 봐. 맨 처음 소리를 귀 기울여 들어 보자!');
     } },
     { tag: `${key}.word-sound`, label: '단어의 첫소리', diff: 1, make: () => {
       const { L, e, w } = pick(words);
@@ -241,9 +242,9 @@ defineUnit('1-eng-1-5', {
   ],
   gens: E1_phonicsGens('1-eng-1-5', E1_letters('A', 'M')),
   hunt: [
-    ["'애' 소리로 시작하는 단어를 든 몬스터를 찾아라!", 'Apple', ['Bear', 'Cat', 'Dog', 'Egg']],
+    ["'애' 소리로 시작하는 영어 단어를 든 몬스터를 찾아라!", 'Apple', ['Bear', 'Cat', 'Dog', 'Egg']],
     ['고양이 그림 단어의 첫 글자를 든 몬스터를 찾아라!', 'c', ['g', 'd', 'b', 'm']],
-    ["'흐' 소리로 시작하는 단어를 든 몬스터를 찾아라!", 'Hat', ['Cat', 'Fish', 'Milk', 'Leg']],
+    ["'흐' 소리로 시작하는 영어 단어를 든 몬스터를 찾아라!", 'Hat', ['Cat', 'Fish', 'Milk', 'Leg']],
   ],
   pairs: [['🍎', 'a'], ['🐻', 'b'], ['🐱', 'c'], ['🐶', 'd'], ['🐟', 'f'], ['🍇', 'g'], ['🎩', 'h'], ['🦁', 'l'], ['🌙', 'm']], pairRel: '그림과 첫 글자',
 });
@@ -261,9 +262,9 @@ defineUnit('1-eng-2-1', {
   ],
   gens: E1_phonicsGens('1-eng-2-1', E1_letters('N', 'Z').filter((L) => L !== 'X')),
   hunt: [
-    ["'스' 소리로 시작하는 단어를 든 몬스터를 찾아라!", 'Sun', ['Pig', 'Nose', 'Tree', 'Van']],
+    ["'스' 소리로 시작하는 영어 단어를 든 몬스터를 찾아라!", 'Sun', ['Pig', 'Nose', 'Tree', 'Van']],
     ['돼지 그림 단어의 첫 글자를 든 몬스터를 찾아라!', 'p', ['b', 'q', 'd', 'r']],
-    ["'트' 소리로 시작하는 단어를 든 몬스터를 찾아라!", 'Tiger', ['Zebra', 'Robot', 'Queen', 'Watch']],
+    ["'트' 소리로 시작하는 영어 단어를 든 몬스터를 찾아라!", 'Tiger', ['Zebra', 'Robot', 'Queen', 'Watch']],
   ],
   pairs: [['👃', 'n'], ['🐙', 'o'], ['🐷', 'p'], ['👸', 'q'], ['🐰', 'r'], ['☀️', 's'], ['🐯', 't'], ['🚐', 'v'], ['🦓', 'z']], pairRel: '그림과 첫 글자',
 });

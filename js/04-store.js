@@ -18,6 +18,17 @@ function parseDex(d) {
   if (Array.isArray(d.caught)) d.caught.forEach((id) => { if (!dex[id] && MONSTERS.some((m) => m.id === id)) dex[id] = { count: 1, first: null, stage: 1 }; });
   return dex;
 }
+/* 예전에 저장된 오답을 지금 문제 형식으로 바꿔 줌
+   - 영어 '소리로 그림 찾기': 그림만 있던 보기 → '그림 + 영어 단어' (그림 이름이 여러 가지로 읽혀 헷갈리던 문제) */
+const OLD_SOUND_PICTURE = /^'(.+?)' 소리로 시작하는 그림은 무엇일까요\?$/;
+function upgradeWrongNote(w) {
+  const m = String(w.q.q).match(OLD_SOUND_PICTURE);
+  if (!m || typeof E1_W === 'undefined') return w;
+  const wordOf = Object.fromEntries(Object.values(E1_W).flat().map(([e, word]) => [e, word]));
+  const label = (e) => (wordOf[e] ? `${e} ${wordOf[e]}` : e);
+  if (!w.q.ch.every((c) => wordOf[c])) return w;
+  return { ...w, picked: label(w.picked), q: { ...w.q, q: `영어 이름이 '${m[1]}' 소리로 시작하는 그림은 무엇일까요?`, ch: w.q.ch.map(label), a: label(w.q.a) } };
+}
 function loadSave() {
   const empty = { stars: 0, balls: 0, dex: {}, best: {}, muted: false, grade: 1, log: {}, wrongs: [], prefs: {}, gold: 0, badges: {}, missionDays: [], focusBest: {}, perfects: 0, mastery: {}, piggy: emptyPiggy(), course: {}, typeCaps: {} };
   try {
@@ -29,7 +40,7 @@ function loadSave() {
       best: d.best && typeof d.best === 'object' ? d.best : {},
       muted: !!d.muted, grade: [1, 2, 3, 4, 5, 6].includes(d.grade) ? d.grade : 1,
       log: d.log && typeof d.log === 'object' ? d.log : {},
-      wrongs: Array.isArray(d.wrongs) ? d.wrongs.filter((w) => w && w.id && w.q && w.q.q && Array.isArray(w.q.ch) && w.q.a != null) : [],
+      wrongs: Array.isArray(d.wrongs) ? d.wrongs.filter((w) => w && w.id && w.q && w.q.q && Array.isArray(w.q.ch) && w.q.a != null).map(upgradeWrongNote) : [],
       prefs: d.prefs && typeof d.prefs === 'object' ? d.prefs : {},
       gold: Math.max(0, Number(d.gold) || 0),
       badges: d.badges && typeof d.badges === 'object' ? d.badges : {},

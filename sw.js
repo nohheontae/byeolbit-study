@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'v1.6.0-voices24';
+const CACHE_VERSION = 'v1.6.1-voices24';
 const CACHE_NAME = `byeolbit-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `byeolbit-runtime-${CACHE_VERSION}`;
 

@@ -36,7 +36,7 @@ function renderReport() {
   const unitRows = units.map(([k, u]) => { const n = unitName(k), r = u.solved ? Math.round((u.correct / u.solved) * 100) : 0; return `<tr><td>${n.label}</td><td>${esc(n.title)}</td><td>${u.solved}</td><td>${u.correct}</td><td>${u.solved ? rateBadge(r) : '-'}</td><td>${u.hints}번</td></tr>`; }).join('');
   const wrongRows = wrongsOfDay.slice(-12).reverse().map((w) => { const n = unitName(w.key); return `<tr><td>${n.label}</td><td>${esc(w.q.q)}</td><td>${esc(w.picked)}</td><td>${w.count}번</td><td>${w.done ? '🏅 완료' : '⏳ 복습 전'}</td></tr>`; }).join('');
   box.innerHTML = `
-    <div class="dhead"><h2 id="repTitle">📊 학습 리포트</h2>
+    <div class="dhead"><h2 id="repTitle">📊 학습 리포트</h2>${helpBtnHTML('report')}
       <label class="rp-date noprint">날짜 <select id="repDate">${dates.map((x) => `<option value="${x}" ${x === d ? 'selected' : ''}>${x}${x === today ? ' (오늘)' : ''}</option>`).join('')}</select></label>
       <button class="ibtn soft noprint" data-r="print">🖨️ 학습 요약 인쇄하기</button><button class="ibtn noprint" data-r="close" aria-label="리포트 닫기">✕</button></div>
     <p class="rp-sub">별빛 학습지 · ${d} 학습 요약 · 🔥 연속 학습 ${streakDays()}일 · 누적 ⭐ ${S.save.stars}개 · 도감 ${caughtIds().length}/${MONSTERS.length}${l.missions ? ` · 🎯 오늘의 미션 ${l.missions.filter((m) => MISSION_DEFS[m.id].metric(l) >= m.target).length}/${l.missions.length}` : ''} · 🏅 배지 ${Object.keys(S.save.badges).length}/${BADGES.length} · 🐷 저금통 ${won(S.save.piggy.balance)} (이 날 적립 ${won(S.save.piggy.ledger.filter((x) => x.type === 'earn' && x.date === d).reduce((s, x) => s + x.amount, 0))})</p>

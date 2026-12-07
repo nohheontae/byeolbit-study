@@ -1,10 +1,10 @@
 {
-  "version": "1.8.3",
-  "notes": "업데이트 기능 마지막 점검 (학습 내용은 그대로예요)",
-  "publishedAt": "2026-12-06T03:17:14.919Z",
+  "version": "1.8.4",
+  "notes": "처음 실행 안내와 화면별 ❓ 도움말 추가",
+  "publishedAt": "2026-12-07T04:51:13.064Z",
   "bundle": {
-    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.3/bundle-1.8.3.zip",
-    "checksum": "5bff2a2adc38796a7771dbcf7cca9ef901a390d5a7fcf9316e4babc693088af9",
+    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.4/bundle-1.8.4.zip",
+    "checksum": "9caa6564776378178fd8d91bf13660edc088ce13630acfb969c92128e2f5e70b",
     "minNativeBuild": 3
   },
   "native": {

@@ -123,7 +123,7 @@ function ledgerHTML(p) {
 function renderPiggy() {
   const box = $('#piggyModal .mbox'); if (!box) return;
   const p = S.save.piggy, r = clamp(p.balance / p.goalAmount), err = piggyUI.error ? `<p class="pg-err" role="alert">⚠️ ${esc(piggyUI.error)}</p>` : '';
-  const head = `<div class="dhead"><h2 id="pgTitle">🐷 용돈 저금통</h2><span class="pill">💰 ${won(p.balance)}</span><button class="ibtn" data-pg="close" aria-label="저금통 닫기">✕</button></div>`;
+  const head = `<div class="dhead"><h2 id="pgTitle">🐷 용돈 저금통</h2>${helpBtnHTML('piggy')}<span class="pill">💰 ${won(p.balance)}</span><button class="ibtn" data-pg="close" aria-label="저금통 닫기">✕</button></div>`;
   const back = '<button type="button" class="ibtn soft" data-pg="back">취소</button>';
   let body;
   if (piggyUI.view === 'goal') {

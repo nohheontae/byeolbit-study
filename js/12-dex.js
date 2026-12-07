@@ -88,7 +88,7 @@ function renderDex() {
   const list = MONSTERS.filter((m) => tab === 'all' || (tab === 'got') === ids.includes(m.id));
   const sel = MONSTERS.find((m) => m.id === dexState.sel) || null;
   box.innerHTML = `
-    <div class="dhead"><h2 id="dexTitle">📒 나의 몬스터 도감</h2>
+    <div class="dhead"><h2 id="dexTitle">📒 나의 몬스터 도감</h2>${helpBtnHTML('dex')}
       <span class="pill">🐾 ${ids.length} / ${MONSTERS.length}</span><span class="pill">${capsuleSVG(22)} ${S.save.balls}</span><span class="pill gold" title="황금 캡슐 (오늘의 미션 보상)">✨ ${S.save.gold}</span>
       <button class="ibtn" id="dexClose" data-dex="close" aria-label="도감 닫기">✕</button></div>
     <div class="dtabs" role="tablist" aria-label="도감 보기 방식">${DEX_TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" class="dtab ${k === tab ? 'on' : ''}" data-dex="tab" data-tab="${k}">${t}</button>`).join('')}</div>

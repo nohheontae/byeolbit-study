@@ -54,7 +54,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- 공통 팝업(오답노트·리포트) 도우미 ---------- */
-const isOverlayOpen = () => dexState.open || !!document.querySelector('#noteModal, #reportModal, #piggyModal');
+const isOverlayOpen = () => dexState.open || !!document.querySelector('#noteModal, #reportModal, #piggyModal, #helpModal, #guideModal');
 function trapTab(e, root) {
   const items = [...root.querySelectorAll('button:not([disabled]), select, input')];
   if (!items.length) return;
@@ -94,12 +94,14 @@ function headerHTML(inLesson) {
     <button class="ibtn dexbtn" data-act="dex" aria-haspopup="dialog" title="나의 몬스터 도감" aria-label="나의 몬스터 도감 (${caughtIds().length}/${MONSTERS.length}마리)">📒<span class="hl"> 나의 몬스터 도감</span> <small class="dexcnt">${caughtIds().length}/${MONSTERS.length}</small></button>
     <button class="ibtn notebtn" data-act="note" aria-haspopup="dialog" title="오답노트">📕<span class="hl"> 오답노트</span><span class="note-badge" ${pendingWrongs().length ? '' : 'hidden'}>${pendingWrongs().length}</span></button>
     <button class="ibtn reportbtn" data-act="report" aria-haspopup="dialog" title="학습 리포트">📊<span class="hl"> 학습 리포트</span></button>
+    <button class="ibtn helpbtn" data-act="help" aria-haspopup="dialog" title="이 화면 도움말">❓<span class="hl"> 도움말</span></button>
     <button class="ibtn" data-act="voice" title="선생님 목소리 바꾸기">🎙️<span class="hl"> 목소리</span></button>
     <button class="ibtn ${Voice.muted ? 'muted' : ''}" data-act="mute" id="muteBtn" aria-pressed="${Voice.muted}">${Voice.muted ? '🔇 소리 끔' : '🔊 소리 켬'}</button>
   </header>`;
 }
 function lessonTop(step) {
   const L = S.lesson, sj = SUBJECTS[L.subj];
+  S.lessonStep = step; // ❓ 도움말이 지금 단계를 알 수 있게
   const steps = ['개념 영상', '학습지 풀기', '몬스터 미니게임', '종합 테스트', '결과 & 보상'];
   return headerHTML(true) + `
     <div class="lhead s-${L.subj}"><span class="ltag">${L.grade}학년 ${sj.icon} ${sj.name}${courseUnit(L.key) ? ` · ${semLabel(courseUnit(L.key))}` : ''}${L.review ? ' · 🔁 복습' : ''}</span><h1>${esc(L.unit.title)}</h1></div>

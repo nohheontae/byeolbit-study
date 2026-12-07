@@ -9,7 +9,7 @@
    - latest.json = { version, notes, bundle: { url, minNativeBuild }, native: { build, version, apkUrl, notes } }
    - 업데이트가 깨져 앱이 시작되지 않으면 플러그인이 직전 버전으로 자동 복구 (notifyAppReady 를 못 받으면)
    ===================================================================== */
-const APP_VERSION = '1.8.3';               // 이 웹 버전 (tools/release.js 가 배포할 때 올림)
+const APP_VERSION = '1.8.4';               // 이 웹 버전 (tools/release.js 가 배포할 때 올림)
 const UPDATE_FEED = 'https://nohheontae.github.io/byeolbit-study/update/latest.json';
 const UPDATE_CHECK_DELAY_MS = 3000;        // 앱을 켠 뒤 확인까지 기다리는 시간
 const UPDATE_TIMEOUT_MS = 8000;            // 인터넷이 느리거나 없을 때 포기하는 시간
@@ -109,5 +109,5 @@ async function checkForUpdates({ manual = false } = {}) {
   if (!later) showUpdateBar(u);
   return u;
 }
-const versionLineHTML = () => `<p class="foot ver-line">버전 ${esc(APP_VERSION)} · <button class="linkbtn" id="updCheck">🔄 업데이트 확인</button></p>`;
+const versionLineHTML = () => `<p class="foot ver-line">버전 ${esc(APP_VERSION)} · <button class="linkbtn" id="updCheck">🔄 업데이트 확인</button> · <button class="linkbtn" data-act="guide">📖 사용법</button></p>`;
 if (nativePlugin('CapacitorUpdater')) setTimeout(() => { checkForUpdates(); }, UPDATE_CHECK_DELAY_MS);

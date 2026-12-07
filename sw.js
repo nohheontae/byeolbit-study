@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'v1.8.0-voices32';
+const CACHE_VERSION = 'v1.9.0-guide';
 const CACHE_NAME = `byeolbit-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `byeolbit-runtime-${CACHE_VERSION}`;
 
@@ -84,6 +84,7 @@ const APP_SHELL = [
   './js/19-course.js',
   './js/20-backup.js',
   './js/21-update.js',
+  './js/22-guide.js',
   './js/99-main.js',
   './js/pwa.js',
   './icons/icon-192.png',

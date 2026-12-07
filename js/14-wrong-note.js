@@ -19,7 +19,7 @@ function renderNote() {
   if (noteState.retry) { renderNoteRetry(box); return; }
   const todo = pendingWrongs(), done = S.save.wrongs.filter((w) => w.done);
   const list = noteState.tab === 'todo' ? todo : noteState.tab === 'done' ? done : S.save.wrongs;
-  box.innerHTML = `<div class="dhead"><h2 id="noteTitle">📕 오답노트 · 다시 풀기</h2><span class="pill">⏳ 복습 전 ${todo.length}</span><span class="pill">🏅 복습 완료 ${done.length}</span><button class="ibtn" data-n="close" aria-label="오답노트 닫기">✕</button></div>
+  box.innerHTML = `<div class="dhead"><h2 id="noteTitle">📕 오답노트 · 다시 풀기</h2>${helpBtnHTML('note')}<span class="pill">⏳ 복습 전 ${todo.length}</span><span class="pill">🏅 복습 완료 ${done.length}</span><button class="ibtn" data-n="close" aria-label="오답노트 닫기">✕</button></div>
     <div class="dtabs" role="tablist" aria-label="오답 보기">${NOTE_TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === noteState.tab}" class="dtab ${k === noteState.tab ? 'on' : ''}" data-n="tab" data-tab="${k}">${t}</button>`).join('')}</div>
     <p class="dtip">틀렸던 문제를 다시 풀어 맞히면 ⭐ 별 1개와 '복습 완료' 도장을 받아요!</p>
     <div class="nlist">${list.length ? [...list].reverse().map((w) => `<div class="ncard ${w.done ? 'done' : ''}">

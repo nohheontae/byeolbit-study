@@ -7,13 +7,12 @@
    - 종합 테스트 70점 이상이면 단원 통과 → 다음 단원이 '지금 단원'이 됩니다.
    - 지난 단원은 다시 진도로 나오지 않고, 새 수업에 복습 문제 2~3개로 섞여 나옵니다.
        우선순위: 약한 개념이 있는 단원 > 통과 후 1·3·7·14·30일째인 단원(간격 복습) > 나머지
-   - 처음 시작할 때는 지금 학기의 첫 단원부터. 그 앞 단원은 '배운 것으로 인정'하고 복습 문제로 확인합니다.
+   - 처음 시작할 때는 1학기 1단원부터. 그 앞의 '핵심 개념 모음' 단원만 배운 것으로 인정하고 복습 문제로 확인합니다.
    - 진도표에서 지난 단원 '복습하기'(진도에 영향 없음), 원하는 단원 '여기부터 시작'을 고를 수 있어요.
    ===================================================================== */
 const PASS_SCORE = 70;
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
 const REVIEW_COUNT = (n) => (n >= 14 ? 3 : 2);
-const semesterNow = () => { const m = new Date().getMonth() + 1; return m >= 3 && m <= 8 ? 1 : 2; };
 const readyUnits = (ck) => (COURSE[ck] || []).filter((u) => isUnitReady(u.key));
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
@@ -21,7 +20,7 @@ function courseState(ck) {
   const saved = S.save.course[ck];
   if (saved) return saved;
   const list = readyUnits(ck);
-  const start = list.find((u) => u.sem === semesterNow()) || list[0] || null;
+  const start = list.find((u) => u.sem >= 1) || list[0] || null;
   const idx = start ? list.indexOf(start) : 0;
   return { cur: start ? start.key : null, done: {}, assumed: Object.fromEntries(list.slice(0, idx).map((u) => [u.key, true])) };
 }

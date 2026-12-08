@@ -34,7 +34,7 @@ function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (!d || typeof d !== 'object') return empty;
-    return migrateKor1Course({
+    return migrateCourseFromSem1(migrateKor1Course({
       stars: Math.max(0, Number(d.stars) || 0), balls: Math.max(0, Number(d.balls) || 0),
       dex: parseDex(d),
       best: d.best && typeof d.best === 'object' ? d.best : {},
@@ -51,8 +51,30 @@ function loadSave() {
       piggy: parsePiggy(d.piggy),
       course: parseCourse(d.course),
       typeCaps: parseTypeCaps(d.typeCaps),
-    });
+    }));
   } catch (e) { return empty; }
+}
+/* ---------- 1학기 1단원부터 공부하도록 되돌리기 (2026-12) ----------
+   예전에는 과목을 처음 열면 '지금 학기'의 첫 단원부터 시작하고, 그 앞 학기 단원은 모두
+   '배운 단원'으로 인정했습니다. 그래서 겨울에 처음 연 과목은 1학기 전체가 복습용으로 잠겼어요.
+   이제는 1학기 1단원부터 공부하게 바꾸면서, 이미 저장된 진도도 다음 규칙으로 풀어 줍니다.
+   - 통과(done) 기록은 그대로 둡니다
+   - '배운 단원'(assumed)은 마지막 통과 단원보다 앞인 것과 '핵심 개념 모음'(sem 0)만 남깁니다
+     (아이가 직접 '여기부터 시작'으로 건너뛴 앞 단원은 그대로 인정)
+   - 지금 단원(cur)은 아직 통과하지도, 인정받지도 않은 첫 단원으로 옮깁니다
+   - 한 번만 적용하고 prefs.courseFromSem1 에 표시합니다 */
+function migrateCourseFromSem1(save) {
+  if (save.prefs.courseFromSem1) return save;
+  const prefs = { ...save.prefs, courseFromSem1: true };
+  const course = Object.fromEntries(Object.entries(save.course).map(([ck, st]) => {
+    const list = (COURSE[ck] || []).filter((u) => isUnitReady(u.key));
+    if (!list.length) return [ck, st];
+    const lastDone = list.reduce((at, u, i) => (st.done[u.key] ? i : at), -1);
+    const assumed = Object.fromEntries(list.filter((u, i) => st.assumed[u.key] && (i < lastDone || u.sem === 0)).map((u) => [u.key, true]));
+    const open = list.find((u) => !st.done[u.key] && !assumed[u.key]);
+    return [ck, { cur: open ? open.key : st.cur, done: st.done, assumed }];
+  }));
+  return { ...save, prefs, course };
 }
 /* ---------- 1학년 국어 2022 개정 교과서 단원 교체 (2026-12) ----------
    단원이 19개에서 16개로 줄고 번호도 달라져, 예전 번호로 저장된 진도를 새 번호로 옮겨 줍니다.

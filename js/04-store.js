@@ -34,7 +34,7 @@ function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (!d || typeof d !== 'object') return empty;
-    return {
+    return migrateKor1Course({
       stars: Math.max(0, Number(d.stars) || 0), balls: Math.max(0, Number(d.balls) || 0),
       dex: parseDex(d),
       best: d.best && typeof d.best === 'object' ? d.best : {},
@@ -51,8 +51,48 @@ function loadSave() {
       piggy: parsePiggy(d.piggy),
       course: parseCourse(d.course),
       typeCaps: parseTypeCaps(d.typeCaps),
-    };
+    });
   } catch (e) { return empty; }
+}
+/* ---------- 1학년 국어 2022 개정 교과서 단원 교체 (2026-12) ----------
+   단원이 19개에서 16개로 줄고 번호도 달라져, 예전 번호로 저장된 진도를 새 번호로 옮겨 줍니다.
+   - 통과(done): 새 단원에 들어간 예전 단원을 모두 통과했을 때만 통과로 인정 (날짜는 가장 나중 날짜)
+   - 지금 단원(cur): 아이가 가 있던 자리와 가장 가까운 새 단원
+   - 그 앞 단원은 '배운 단원'으로 두어 복습 문제로만 나옵니다
+   - 한 번만 적용하고 prefs.kor1Ed2022 에 표시합니다 */
+const KOR1_OLD_ORDER = [...Array(9)].map((_, i) => `1-kor-1-${i + 1}`).concat([...Array(10)].map((_, i) => `1-kor-2-${i + 1}`));
+const KOR1_NEW_ORDER = [...Array(8)].map((_, i) => `1-kor-1-${i + 1}`).concat([...Array(8)].map((_, i) => `1-kor-2-${i + 1}`));
+// 예전 단원 → 그 내용이 들어간 새 단원
+const KOR1_MOVED = {
+  '1-kor-1-1': '1-kor-1-1', '1-kor-1-2': '1-kor-1-1', '1-kor-1-3': '1-kor-1-1', '1-kor-1-4': '1-kor-1-2',
+  '1-kor-1-5': '1-kor-1-6', '1-kor-1-6': '1-kor-1-3', '1-kor-1-7': '1-kor-1-8', '1-kor-1-8': '1-kor-1-7', '1-kor-1-9': '1-kor-2-3',
+  '1-kor-2-1': '1-kor-2-1', '1-kor-2-2': '1-kor-2-2', '1-kor-2-3': '1-kor-2-3', '1-kor-2-4': '1-kor-2-4', '1-kor-2-5': '1-kor-2-5',
+  '1-kor-2-6': '1-kor-2-1', '1-kor-2-7': '1-kor-2-7', '1-kor-2-8': '1-kor-2-6', '1-kor-2-9': '1-kor-2-3', '1-kor-2-10': '1-kor-2-8',
+};
+// 진도 위치는 교과서 순서를 따라감 (그림일기·겪은 일은 내용이 뒤 학기로 옮겨 갔지만 공부한 자리는 그대로 두기)
+const KOR1_PLACE = { ...KOR1_MOVED, '1-kor-1-9': '1-kor-1-8', '1-kor-2-9': '1-kor-2-7' };
+function migrateKor1Course(save) {
+  if (save.prefs.kor1Ed2022) return save;
+  const prefs = { ...save.prefs, kor1Ed2022: true };
+  const st = save.course['1-kor'];
+  if (!st) return { ...save, prefs };
+  // 새 단원마다, 그 안에 들어간 예전 단원을 모두 통과했으면 통과로 인정
+  const done = {};
+  KOR1_NEW_ORDER.forEach((nk) => {
+    const from = KOR1_OLD_ORDER.filter((ok) => KOR1_MOVED[ok] === nk);
+    if (from.length && from.every((ok) => st.done[ok])) done[nk] = from.map((ok) => st.done[ok]).sort().pop();
+  });
+  // 아이가 가 있던 가장 뒤 자리 → 새 단원 목록에서의 자리
+  const reached = KOR1_OLD_ORDER.filter((ok) => st.done[ok] || st.assumed[ok] || st.cur === ok).pop();
+  const curIdx = reached ? KOR1_NEW_ORDER.indexOf(KOR1_PLACE[reached]) : -1;
+  // 앞 단원은 '배운 단원'으로. 다만 예전에 없던 새 단원은 한 번도 본 적이 없으니 그대로 공부하게 둡니다
+  const isNew = (nk) => !KOR1_OLD_ORDER.some((ok) => KOR1_MOVED[ok] === nk);
+  const assumed = {};
+  KOR1_NEW_ORDER.slice(0, Math.max(0, curIdx)).forEach((nk) => { if (!done[nk] && !isNew(nk)) assumed[nk] = true; });
+  // 지금 단원: 가 있던 자리까지 중에서 아직 공부하지 않은 첫 단원 (새로 생긴 앞 단원부터 공부하게)
+  const upto = KOR1_NEW_ORDER.slice(0, Math.max(0, curIdx) + 1);
+  const cur = upto.find((nk) => !done[nk] && !assumed[nk]) || KOR1_NEW_ORDER[curIdx];
+  return { ...save, prefs, course: { ...save.course, '1-kor': { cur: curIdx >= 0 ? cur : null, done, assumed } } };
 }
 /* ---------- 🐷 용돈 저금통 저장 형식 (loadSave보다 먼저 쓰이므로 함수 선언으로 둡니다) ----------
    piggy = { balance, totalEarned, totalPaid, goalName, goalAmount, pinHash,

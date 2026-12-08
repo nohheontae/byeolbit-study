@@ -1,10 +1,10 @@
 {
-  "version": "1.8.5",
-  "notes": "2~6학년 국어·수학·영어 교과서 단원 192개가 새로 들어왔어요. 음성이 단위(미터·그램 등)도 한국어로 읽어 줘요.",
-  "publishedAt": "2026-12-07T23:35:49.797Z",
+  "version": "1.8.6",
+  "notes": "1학년 국어를 2022 개정 교과서 16단원으로 바꿨어요. '낱말과 친해져요', '여러 가지 낱말을 익혀요' 단원이 새로 생겼어요. 지금까지 공부한 진도는 새 단원으로 옮겨져요.",
+  "publishedAt": "2026-12-08T00:34:45.328Z",
   "bundle": {
-    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.5/bundle-1.8.5.zip",
-    "checksum": "70457dfcf82175cd7ebd74ad3606a72a1bcf1c89261cf8e5d484c4d95eaf83e9",
+    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.6/bundle-1.8.6.zip",
+    "checksum": "cd3e5116bbe8bb3345027f94e1c6192e3d18e8ef05c4393804910bae8ba4ba56",
     "minNativeBuild": 3
   },
   "native": {

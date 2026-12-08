@@ -6,6 +6,8 @@
    - 오늘의 미션 1개 달성 → 💰 1,000원 적립 (같은 날 같은 미션은 한 번만: 날짜 + 미션 id로 내역 확인)
    - 목표(이름·금액)를 정하고 게이지로 확인, 날짜별 적립·정산 내역
    - 부모님 정산(출금): 비밀번호(기본 0000, 변경 가능) 확인 후 잔액만 차감 — 누적 획득액은 그대로
+   - 비밀번호를 잊었을 때: 되찾기 질문의 답 또는 복구 코드 중 하나가 맞으면 새 비밀번호를 정합니다.
+     5번 연속 틀리면 10분 쉬어요. 둘 다 등록하지 않았다면 되찾을 방법이 없다고 솔직히 안내합니다.
    ※ 비밀번호는 아이의 실수를 막는 '잠금'입니다. 이 기기 브라우저에 저장되므로 금융 보안 장치는 아닙니다.
    ===================================================================== */
 const PIGGY_REWARD = 1000;       // 미션 1개당 용돈
@@ -125,6 +127,7 @@ function renderPiggy() {
   const p = S.save.piggy, r = clamp(p.balance / p.goalAmount), err = piggyUI.error ? `<p class="pg-err" role="alert">⚠️ ${esc(piggyUI.error)}</p>` : '';
   const head = `<div class="dhead"><h2 id="pgTitle">🐷 용돈 저금통</h2>${helpBtnHTML('piggy')}<span class="pill">💰 ${won(p.balance)}</span><button class="ibtn" data-pg="close" aria-label="저금통 닫기">✕</button></div>`;
   const back = '<button type="button" class="ibtn soft" data-pg="back">취소</button>';
+  const FORGOT_LINK = '<p class="pg-forgot"><button type="button" class="linkbtn" data-pg="forgot">🔑 비밀번호를 잊으셨나요?</button></p>';
   let body;
   if (piggyUI.view === 'goal') {
     body = `<form class="pg-form" data-form="goal"><h3>🎯 목표 정하기</h3>
@@ -141,12 +144,12 @@ function renderPiggy() {
       <label>지급 금액 (현재 잔액 ${won(p.balance)})<select id="pgAmt">${opts.map((v) => `<option value="${v}" ${v === p.balance ? 'selected' : ''}>${won(v)}${v === p.balance ? ' (전액)' : ''}</option>`).join('')}</select></label>
       <div class="pg-presets"><button type="button" class="fchip" data-pg="all">전액 ${won(p.balance)}</button></div>
       <label>메모 (선택)<input id="pgMemo" maxlength="40" placeholder="예: 현금으로 전달 완료"></label>
-      ${err}<div class="pg-actions"><button class="bigbtn violet" type="submit">💸 정산하기</button>${back}</div></form>`;
+      ${err}<div class="pg-actions"><button class="bigbtn violet" type="submit">💸 정산하기</button>${back}</div>${FORGOT_LINK}</form>`;
   } else if (piggyUI.view === 'backupPin') {
     body = `<form class="pg-form" data-form="backupPin"><h3>💾 기록 백업·복원</h3>
       <p class="pg-warn">학습 기록·도감·진도·저금통을 파일로 저장하거나, 저장한 파일로 되살려요. 부모님만 쓸 수 있도록 비밀번호가 필요해요.</p>
       <label>부모님 비밀번호 (숫자 4자리)<input id="pgPinBk" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
-      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔓 확인</button>${back}</div></form>`;
+      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔓 확인</button>${back}</div>${FORGOT_LINK}</form>`;
   } else if (piggyUI.view === 'backup') {
     const last = S.save.prefs.lastBackup, undo = undoBackupInfo();
     body = `<div class="pg-form"><h3>💾 기록 백업·복원</h3>
@@ -160,11 +163,51 @@ function renderPiggy() {
         <button class="ibtn soft" data-pg="bk-undo">↩️ 복원 전 기록으로 되돌리기</button></div>` : ''}
       ${err}<div class="pg-actions">${back.replace('취소', '닫기')}</div></div>`;
   } else if (piggyUI.view === 'pin') {
-    body = `<form class="pg-form" data-form="pin"><h3>🔒 부모님 비밀번호 바꾸기</h3>
+    const rc = p.recovery;
+    body = `<form class="pg-form" data-form="pin"><h3>🔒 부모님 비밀번호 · 되찾기 설정</h3>
       <label>지금 비밀번호<input id="pgPinOld" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
-      <label>새 비밀번호 (숫자 4자리)<input id="pgPinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
-      <label>새 비밀번호 한 번 더<input id="pgPinNew2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
-      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔒 바꾸기</button>${back}</div></form>`;
+      <label>새 비밀번호 (숫자 4자리 · 바꾸지 않으려면 비워 두세요)<input id="pgPinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label>새 비밀번호 한 번 더<input id="pgPinNew2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <div class="bk-box"><b>🔑 비밀번호를 잊었을 때를 대비해요</b>
+        <small>${rc.aHash ? `지금 등록된 질문: <b>${esc(rc.q)}</b>` : '아직 되찾기 질문이 없어요.'} 아이가 답을 모를 만한 질문으로 정해 주세요. 답은 띄어쓰기·대소문자가 달라도 괜찮아요.</small>
+        <label>되찾기 질문<input id="pgRecQ" maxlength="40" value="${esc(rc.q)}" placeholder="예: 내가 처음 다닌 회사 이름은?"></label>
+        <label>답${rc.aHash ? ' (바꾸지 않으려면 비워 두세요)' : ''}<input id="pgRecA" maxlength="30" autocomplete="off" placeholder="답을 적어 주세요"></label>
+        <label class="pg-check"><input type="checkbox" id="pgRecCode" ${rc.codeHash ? '' : 'checked'}> 복구 코드 ${rc.codeHash ? '새로 ' : ''}만들기${rc.codeMadeAt ? ` (지금 코드는 ${esc(rc.codeMadeAt)}에 만들었어요)` : ''}</label>
+        <small>복구 코드는 만들 때 한 번만 보여 드려요. 사진을 찍거나 적어 두세요.</small></div>
+      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">💾 저장하기</button>${back}</div>${FORGOT_LINK}</form>`;
+  } else if (piggyUI.view === 'recover') {
+    const rc = p.recovery, waitMin = Math.max(1, Math.ceil((rc.lockUntil - Date.now()) / 60000));
+    if (!hasRecovery(p)) {
+      body = `<div class="pg-form"><h3>🔑 비밀번호를 잊으셨나요?</h3>
+        <p class="pg-warn">이 기기에는 되찾기 질문도 복구 코드도 등록돼 있지 않아요. 그래서 비밀번호를 되찾아 드릴 방법이 없습니다.</p>
+        <div class="bk-box"><b>지금 할 수 있는 일</b>
+          <small>비밀번호는 이 기기 안에만 있어요. 마지막 방법은 앱의 저장 공간을 모두 지우는 것인데, <b>그러면 학습 기록·도감·저금통도 함께 사라집니다.</b><br>
+          비밀번호가 기억나면 바로 <b>비밀번호 바꾸기</b>에서 되찾기 질문과 복구 코드를 등록해 주세요.</small></div>
+        <div class="pg-actions"><button type="button" class="ibtn soft" data-pg="back">닫기</button></div></div>`;
+    } else if (rc.lockUntil > Date.now()) {
+      body = `<div class="pg-form"><h3>🔑 비밀번호를 잊으셨나요?</h3>
+        <p class="pg-warn">여러 번 틀려서 쉬고 있어요. 약 ${waitMin}분 뒤에 다시 해 주세요.</p>
+        <div class="pg-actions"><button type="button" class="ibtn soft" data-pg="back">닫기</button></div></div>`;
+    } else {
+      body = `<form class="pg-form" data-form="recover"><h3>🔑 비밀번호를 잊으셨나요?</h3>
+        <p class="pg-warn">아래 둘 중 <b>하나만</b> 맞으면 새 비밀번호를 정할 수 있어요.</p>
+        ${rc.aHash ? `<label>${esc(rc.q)}<input id="pgRecAns" maxlength="30" autocomplete="off" placeholder="답을 적어 주세요"></label>` : ''}
+        ${rc.codeHash ? '<label>복구 코드 (적어 두신 8자리)<input id="pgRecCodeIn" class="pg-code" maxlength="9" autocomplete="off" placeholder="예: 7K2M-9QX4"></label>' : ''}
+        ${rc.fails ? `<small>지금까지 ${rc.fails}번 틀렸어요. ${RECOVERY_MAX_FAILS}번 틀리면 10분 동안 쉬어야 해요.</small>` : ''}
+        ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔓 확인</button>${back}</div></form>`;
+    }
+  } else if (piggyUI.view === 'showCode') {
+    body = `<div class="pg-form"><h3>🔑 복구 코드를 적어 두세요</h3>
+      <p class="pg-bigcode">${esc(piggyUI.code || '')}</p>
+      <p class="pg-warn">비밀번호를 잊었을 때 이 코드로 되찾을 수 있어요. <b>지금 사진을 찍거나 적어 두세요.</b><br>
+        이 코드는 다시 보여 드릴 수 없고, 새로 만들면 예전 코드는 쓸 수 없게 돼요.</p>
+      <div class="pg-actions"><button type="button" class="bigbtn" data-pg="back">✅ 적어 뒀어요</button></div></div>`;
+  } else if (piggyUI.view === 'recoverNew') {
+    body = `<form class="pg-form" data-form="recoverNew"><h3>🔒 새 비밀번호 정하기</h3>
+      <p class="pg-warn">확인됐어요! 새 비밀번호를 정해 주세요.</p>
+      <label>새 비밀번호 (숫자 4자리)<input id="pgNewPin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      <label>새 비밀번호 한 번 더<input id="pgNewPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      ${err}<div class="pg-actions"><button class="bigbtn" type="submit">🔒 비밀번호 정하기</button>${back}</div></form>`;
   } else {
     const streak = piggyStreak();
     body = `<div class="pg-top"><div class="pg-art pig-art">${piggySVG(r, 180)}</div>
@@ -173,7 +216,8 @@ function renderPiggy() {
         <div class="pg-goal"><div>🎯 목표: <b>${esc(p.goalName)}</b> · ${won(p.goalAmount)} <button class="linkbtn" data-pg="goal">목표 바꾸기</button></div>
           <div class="pig-bar big" role="progressbar" aria-label="목표까지 모인 정도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r * 100)}"><i style="width:${r * 100}%"></i></div><small>${goalLine(p)}</small></div></div></div>
       <div class="pg-badges">${['piggy3', 'piggy7'].map((id) => { const b = BADGES.find((x) => x.id === id), got = S.save.badges[id]; return `<span class="pg-badge ${got ? 'on' : ''}" title="${esc(b.desc)}">${got ? b.icon : '🔒'} ${b.name}${got ? ` <small>${got} 달성</small>` : ''}</span>`; }).join('')}</div>
-      <div class="pg-actions"><button class="bigbtn violet" data-pg="payout" ${p.balance > 0 ? '' : 'disabled'}>👨‍👩‍👧 부모님 용돈 지급(정산)하기</button><button class="ibtn soft" data-pg="pin">🔒 비밀번호 바꾸기</button><button class="ibtn soft" data-pg="backup">💾 기록 백업·복원</button></div>
+      ${hasRecovery(p) ? '' : '<p class="pg-warn">🔑 비밀번호를 잊었을 때 되찾을 방법이 아직 없어요. <button class="linkbtn" data-pg="pin">지금 설정하기</button></p>'}
+      <div class="pg-actions"><button class="bigbtn violet" data-pg="payout" ${p.balance > 0 ? '' : 'disabled'}>👨‍👩‍👧 부모님 용돈 지급(정산)하기</button><button class="ibtn soft" data-pg="pin">🔒 비밀번호 · 되찾기 설정</button><button class="ibtn soft" data-pg="backup">💾 기록 백업·복원</button></div>
       <h3 class="rp-h">🧾 날짜별 적립·정산 내역</h3>${ledgerHTML(p)}
       <p class="pg-note">오늘의 미션 3개를 모두 완료하면 💰 ${won(PIGGY_REWARD)}이 모여요. 하루에 한 번만 받을 수 있어요.</p>`;
   }
@@ -191,7 +235,7 @@ function onPiggyClick(e) {
     showAlert({ icon: '↩️', title: '복원 전으로 되돌릴까요?', msg: '복원하기 직전의 기록으로 돌아가요.', buttons: [{ label: '네, 되돌리기', primary: true, onClick: undoRestore }, { label: '취소' }] });
     return;
   }
-  const views = { goal: 'goal', payout: 'payout', pin: 'pin', backup: 'backupPin', back: 'main' };
+  const views = { goal: 'goal', payout: 'payout', pin: 'pin', backup: 'backupPin', forgot: 'recover', back: 'main' };
   if (views[act]) {
     piggyUI = { view: views[act], error: '' };
     renderPiggy();
@@ -238,10 +282,52 @@ function onPiggySubmit(e) {
   if (form === 'pin') {
     const oldPin = $('#pgPinOld').value, n1 = $('#pgPinNew').value, n2 = $('#pgPinNew2').value;
     if (piggyPinHash(oldPin) !== p.pinHash) return fail('지금 비밀번호가 맞지 않아요.', '#pgPinOld');
-    if (!/^\d{4}$/.test(n1)) return fail('새 비밀번호는 숫자 4자리로 정해 주세요.', '#pgPinNew');
-    if (n1 !== n2) return fail('새 비밀번호 두 개가 서로 달라요.', '#pgPinNew2');
+    if (n1 || n2) {
+      if (!/^\d{4}$/.test(n1)) return fail('새 비밀번호는 숫자 4자리로 정해 주세요.', '#pgPinNew');
+      if (n1 !== n2) return fail('새 비밀번호 두 개가 서로 달라요.', '#pgPinNew2');
+    }
+    const rc = p.recovery, q = $('#pgRecQ').value.trim().slice(0, 40), a = $('#pgRecA').value;
+    if (!q && normalizeAnswer(a)) return fail('답만 적혀 있어요. 되찾기 질문도 적어 주세요.', '#pgRecQ');
+    if (q && !normalizeAnswer(a) && !rc.aHash) return fail('되찾기 질문의 답도 적어 주세요.', '#pgRecA');
+    const wantCode = $('#pgRecCode').checked, code = wantCode ? makeRecoveryCode() : '';
+    const recovery = {
+      q,
+      aHash: q ? (normalizeAnswer(a) ? piggyAnswerHash(a) : rc.aHash) : '',
+      codeHash: wantCode ? piggyCodeHash(code) : rc.codeHash,
+      codeMadeAt: wantCode ? todayStr() : rc.codeMadeAt,
+      fails: 0, lockUntil: 0,
+    };
+    piggyUI = code ? { view: 'showCode', error: '', code } : { view: 'main', error: '' };
+    setPiggy({ ...p, pinHash: n1 ? piggyPinHash(n1) : p.pinHash, recovery });
+    focusIn('piggyModal', code ? '[data-pg="back"]' : '[data-pg="close"]');
+    if (!code) toast(n1 ? '🔒 비밀번호와 되찾기 설정을 저장했어요' : '🔑 되찾기 설정을 저장했어요');
+    return undefined;
+  }
+  if (form === 'recover') {
+    const rc = p.recovery;
+    if (rc.lockUntil > Date.now()) return fail('여러 번 틀려서 쉬고 있어요. 잠시 뒤에 다시 해 주세요.');
+    const ans = $('#pgRecAns') ? $('#pgRecAns').value : '', code = $('#pgRecCodeIn') ? $('#pgRecCodeIn').value : '';
+    const okAnswer = !!(rc.aHash && normalizeAnswer(ans) && piggyAnswerHash(ans) === rc.aHash);
+    const okCode = !!(rc.codeHash && normalizeCode(code) && piggyCodeHash(code) === rc.codeHash);
+    if (!okAnswer && !okCode) {
+      if (!normalizeAnswer(ans) && !normalizeCode(code)) return fail('답이나 복구 코드 중 하나를 적어 주세요.');
+      const fails = rc.fails + 1, lock = fails >= RECOVERY_MAX_FAILS;
+      setPiggy({ ...p, recovery: { ...rc, fails: lock ? 0 : fails, lockUntil: lock ? Date.now() + RECOVERY_LOCK_MS : 0 } });
+      return fail(lock ? '여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.' : `맞지 않아요. (${fails}/${RECOVERY_MAX_FAILS}번째)`);
+    }
+    piggyUI = { view: 'recoverNew', error: '', verified: true };
+    setPiggy({ ...p, recovery: { ...rc, fails: 0, lockUntil: 0 } });
+    focusIn('piggyModal', 'input');
+    return undefined;
+  }
+  if (form === 'recoverNew') {
+    // 되찾기를 통과하지 않고 이 화면에 오면 처음부터 다시
+    if (!piggyUI.verified) { piggyUI = { view: 'recover', error: '' }; renderPiggy(); return undefined; }
+    const n1 = $('#pgNewPin1').value, n2 = $('#pgNewPin2').value;
+    if (!/^\d{4}$/.test(n1)) return fail('새 비밀번호는 숫자 4자리로 정해 주세요.', '#pgNewPin1');
+    if (n1 !== n2) return fail('새 비밀번호 두 개가 서로 달라요.', '#pgNewPin2');
     setPiggy({ ...p, pinHash: piggyPinHash(n1) });
-    return done('🔒 부모님 비밀번호를 바꿨어요');
+    return done('🔒 새 비밀번호를 정했어요');
   }
   return undefined;
 }

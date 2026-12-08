@@ -136,7 +136,41 @@ function parseCourse(c) {
   }]));
 }
 function piggyPinHash(pin) { return hashStr(`byeolbit-piggy:${pin}`); }
-function emptyPiggy() { return { balance: 0, totalEarned: 0, totalPaid: 0, goalName: '갖고 싶은 선물', goalAmount: 5000, pinHash: piggyPinHash('0000'), ledger: [] }; }
+/* ---------- 🔑 비밀번호를 잊었을 때 되찾기 ----------
+   recovery = { q: 부모님이 쓴 질문(그대로 보여 줘야 해서 평문), aHash: 답, codeHash: 복구 코드,
+                codeMadeAt: 코드 만든 날, fails: 연속 실패 횟수, lockUntil: 잠금 풀리는 시각(밀리초) }
+   ※ 답과 코드는 되돌릴 수 없게 바꿔 저장하지만, 비밀번호와 마찬가지로 '아이의 실수를 막는 잠금'
+     수준입니다. 이 기기에만 저장되고 금융 수준의 보안 장치는 아닙니다. */
+const RECOVERY_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I·L 은 뺐어요
+const RECOVERY_MAX_FAILS = 5;         // 이 횟수만큼 연속으로 틀리면
+const RECOVERY_LOCK_MS = 10 * 60000;  // 10분 동안 되찾기를 쉬게 합니다
+const normalizeAnswer = (a) => String(a == null ? '' : a).trim().toLowerCase().replace(/\s+/g, '');
+const normalizeCode = (c) => String(c == null ? '' : c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function piggyAnswerHash(a) { return hashStr(`byeolbit-recovery-answer:${normalizeAnswer(a)}`); }
+function piggyCodeHash(c) { return hashStr(`byeolbit-recovery-code:${normalizeCode(c)}`); }
+function makeRecoveryCode() {
+  const n = 8;
+  let v = new Uint32Array(n);
+  if (self.crypto && self.crypto.getRandomValues) self.crypto.getRandomValues(v);
+  else v = Uint32Array.from({ length: n }, () => Math.floor(Math.random() * 4294967296));
+  const s = Array.from(v, (x) => RECOVERY_CODE_CHARS[x % RECOVERY_CODE_CHARS.length]).join('');
+  return `${s.slice(0, 4)}-${s.slice(4)}`;
+}
+function emptyRecovery() { return { q: '', aHash: '', codeHash: '', codeMadeAt: '', fails: 0, lockUntil: 0 }; }
+function parseRecovery(r) {
+  const e = emptyRecovery();
+  if (!r || typeof r !== 'object') return e;
+  const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const num = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : 0);
+  return {
+    q: str(r.q, 40).trim(), aHash: str(r.aHash, 24), codeHash: str(r.codeHash, 24),
+    codeMadeAt: /^\d{4}-\d{2}-\d{2}$/.test(String(r.codeMadeAt)) ? r.codeMadeAt : '',
+    fails: Math.min(num(r.fails), RECOVERY_MAX_FAILS), lockUntil: num(r.lockUntil),
+  };
+}
+// 되찾을 방법을 하나라도 마련해 두었는지
+const hasRecovery = (p) => !!(p.recovery && (p.recovery.aHash || p.recovery.codeHash));
+function emptyPiggy() { return { balance: 0, totalEarned: 0, totalPaid: 0, goalName: '갖고 싶은 선물', goalAmount: 5000, pinHash: piggyPinHash('0000'), ledger: [], recovery: emptyRecovery() }; }
 function parsePiggy(p) {
   const e = emptyPiggy();
   if (!p || typeof p !== 'object') return e;
@@ -147,6 +181,7 @@ function parsePiggy(p) {
     goalAmount: num(p.goalAmount, 0) >= 1000 ? num(p.goalAmount, 5000) : e.goalAmount,
     pinHash: typeof p.pinHash === 'string' && p.pinHash ? p.pinHash : e.pinHash,
     ledger: Array.isArray(p.ledger) ? p.ledger.filter((x) => x && ['earn', 'payout'].includes(x.type) && Number(x.amount) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date))) : [],
+    recovery: parseRecovery(p.recovery),
   };
 }
 const S = { save: loadSave(), lesson: null, onMute: null };

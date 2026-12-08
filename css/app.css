@@ -485,6 +485,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--violet);ou
 .pg-presets{display:flex;gap:6px;flex-wrap:wrap}
 .pg-warn{background:#FFFBEB;border:2px dashed #FCD34D;border-radius:12px;padding:10px 12px;font-weight:700;margin:0;line-height:1.5}
 .pg-err{color:#BE123C;font-weight:900;margin:0}
+.pg-form label.pg-check{flex-direction:row;align-items:center;gap:8px}
+.pg-form label.pg-check input{width:22px;height:22px;flex:0 0 auto;padding:0;accent-color:var(--violet)}
+.pg-form input.pg-code{text-transform:uppercase;letter-spacing:2px}
+.pg-forgot{margin:2px 0 0;text-align:center}
+.pg-bigcode{margin:0;text-align:center;font-size:40px;font-weight:900;letter-spacing:4px;color:var(--violet);background:#F5F3FF;border:3px dashed var(--violet);border-radius:16px;padding:16px 10px;word-break:break-all}
 
 @media print{
   .dg-item button{display:none!important}

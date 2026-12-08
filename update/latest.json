@@ -1,10 +1,10 @@
 {
-  "version": "1.8.7",
-  "notes": "모든 학년·과목이 1학기 1단원부터 시작하도록 고쳤어요. 지금까지 통과한 단원과 저금통·별은 그대로예요.",
-  "publishedAt": "2026-12-08T05:05:54.766Z",
+  "version": "1.8.8",
+  "notes": "저금통 비밀번호를 잊었을 때 되찾을 수 있어요. 되찾기 질문과 복구 코드를 등록해 두면 둘 중 하나로 새 비밀번호를 정할 수 있어요.",
+  "publishedAt": "2026-12-08T14:34:16.678Z",
   "bundle": {
-    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.7/bundle-1.8.7.zip",
-    "checksum": "f75e29d1fc69d2e7e567e6ec0ae50ea6a70b1e2e1a4629e62ef3fff15f4e32d4",
+    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.8/bundle-1.8.8.zip",
+    "checksum": "cbaa45932055e196d749a3e85ffbf5bbe36a8933d1e251145b93648d6b1baffe",
     "minNativeBuild": 3
   },
   "native": {

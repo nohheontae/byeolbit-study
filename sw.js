@@ -100,6 +100,7 @@ const APP_SHELL = [
   './js/20-backup.js',
   './js/21-update.js',
   './js/22-guide.js',
+  './js/23-concept-cards.js',
   './js/99-main.js',
   './js/pwa.js',
   './icons/icon-192.png',

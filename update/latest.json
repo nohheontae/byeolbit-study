@@ -1,10 +1,10 @@
 {
-  "version": "1.8.8",
-  "notes": "저금통 비밀번호를 잊었을 때 되찾을 수 있어요. 되찾기 질문과 복구 코드를 등록해 두면 둘 중 하나로 새 비밀번호를 정할 수 있어요.",
-  "publishedAt": "2026-12-08T14:34:16.678Z",
+  "version": "1.8.9",
+  "notes": "🔎 궁금해요 카드 1차 시범 — 오답노트에서 그 단원 개념 설명을 골라 다시 볼 수 있어요 (1학년 수학·국어·영어 37단원 129장)",
+  "publishedAt": "2026-12-09T14:15:01.450Z",
   "bundle": {
-    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.8/bundle-1.8.8.zip",
-    "checksum": "cbaa45932055e196d749a3e85ffbf5bbe36a8933d1e251145b93648d6b1baffe",
+    "url": "https://github.com/nohheontae/byeolbit-study/releases/download/v1.8.9/bundle-1.8.9.zip",
+    "checksum": "c9304281f38c967efe6fd10818588a554bf7a613677848b48c9096c35fcec14f",
     "minNativeBuild": 3
   },
   "native": {

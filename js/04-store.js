@@ -30,7 +30,7 @@ function upgradeWrongNote(w) {
   return { ...w, picked: label(w.picked), q: { ...w.q, q: `영어 이름이 '${m[1]}' 소리로 시작하는 그림은 무엇일까요?`, ch: w.q.ch.map(label), a: label(w.q.a) } };
 }
 function loadSave() {
-  const empty = { stars: 0, balls: 0, dex: {}, best: {}, muted: false, grade: 1, log: {}, wrongs: [], prefs: {}, gold: 0, badges: {}, missionDays: [], focusBest: {}, perfects: 0, mastery: {}, piggy: emptyPiggy(), course: {}, typeCaps: {} };
+  const empty = { stars: 0, balls: 0, dex: {}, best: {}, muted: false, grade: 1, log: {}, wrongs: [], prefs: {}, gold: 0, badges: {}, missionDays: [], focusBest: {}, perfects: 0, mastery: {}, piggy: emptyPiggy(), course: {}, typeCaps: {}, cardLog: {} };
   try {
     const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (!d || typeof d !== 'object') return empty;
@@ -51,6 +51,7 @@ function loadSave() {
       piggy: parsePiggy(d.piggy),
       course: parseCourse(d.course),
       typeCaps: parseTypeCaps(d.typeCaps),
+      cardLog: parseCardLog(d.cardLog),
     }));
   } catch (e) { return empty; }
 }
@@ -123,6 +124,17 @@ function migrateKor1Course(save) {
 function parseTypeCaps(t) {
   if (!t || typeof t !== 'object') return {};
   return Object.fromEntries(Object.entries(t).filter(([type, n]) => MONSTER_TYPES.includes(type) && Number.isInteger(n) && n > 0));
+}
+/* ---------- 🔎 궁금해요 카드 열람 기록 ----------
+   cardLog = { '2026-12-09': { v: 열어 본 횟수, o: 알겠어요, x: 아직 몰라요 } }
+   시범 기간에 이 기능이 실제로 쓰였는지 보려고만 셉니다. 아이에게는 보이지 않아요. */
+function parseCardLog(c) {
+  if (!c || typeof c !== 'object') return {};
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const num = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
+  return Object.fromEntries(Object.entries(c)
+    .filter(([d, v]) => day.test(d) && v && typeof v === 'object')
+    .map(([d, v]) => [d, { v: num(v.v), o: num(v.o), x: num(v.x) }]));
 }
 /* ---------- 🗺️ 진도 기록 ----------
    course = { '1-math': { cur: 지금 공부할 단원 키, done: { 단원키: 통과한 날 }, assumed: { 단원키: true(이전 학기라 배운 것으로 인정) } } } */

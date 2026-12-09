@@ -26,7 +26,7 @@ function renderNote() {
         <div class="nmeta">${noteMeta(w)}</div>
         <div class="nq">${w.q.p ? '<span class="ntag">지문</span> ' : ''}${esc(w.q.q)}</div>
         <div class="npick">내가 고른 답: <s>${esc(w.picked)}</s> · 틀린 횟수 ${w.count}번</div>
-        <div class="nbtns">${w.done ? `<span class="nstamp">🏅 복습 완료</span><button class="ibtn soft" data-n="retry" data-id="${esc(w.id)}">한 번 더 풀기</button>` : `<button class="bigbtn sm" data-n="retry" data-id="${esc(w.id)}">✏️ 다시 풀기</button>`}</div>
+        <div class="nbtns">${w.done ? `<span class="nstamp">🏅 복습 완료</span><button class="ibtn soft" data-n="retry" data-id="${esc(w.id)}">한 번 더 풀기</button>` : `<button class="bigbtn sm" data-n="retry" data-id="${esc(w.id)}">✏️ 다시 풀기</button>`}${hasConceptCards(w.key) ? `<button class="ibtn soft" data-n="cards" data-k="${esc(w.key)}">🔎 이 말이 궁금해요</button>` : ''}</div>
       </div>`).join('') : `<p class="dempty">${noteState.tab === 'todo' ? '🎉 다시 풀 오답이 없어요! 정말 잘했어요.' : '아직 여기에 들어갈 문제가 없어요.'}</p>`}</div>`;
 }
 function renderNoteRetry(box) {
@@ -45,6 +45,7 @@ function onNoteClick(e) {
   const act = b.dataset.n;
   if (act === 'close') { closeOverlay('noteModal'); return; }
   if (act === 'tab') { noteState = { ...noteState, tab: b.dataset.tab }; renderNote(); focusIn('noteModal', `[data-tab="${b.dataset.tab}"]`); return; }
+  if (act === 'cards') { openConceptCards(b.dataset.k); return; }
   if (act === 'retry') {
     const w = S.save.wrongs.find((x) => x.id === b.dataset.id); if (!w) return;
     noteState = { ...noteState, retry: w.id, order: shuffle(w.q.ch.map(String)), solved: false, hinted: false };
